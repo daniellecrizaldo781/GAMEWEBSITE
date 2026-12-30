@@ -85,7 +85,7 @@ a{color:inherit}
 .sect{margin:30px 0 4px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .sect h2{font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800;letter-spacing:-.2px}
 .sect .line{flex:1;height:1px;background:linear-gradient(90deg,#ffffff26,transparent);min-width:20px}
-.sect .sub{flex-basis:100%;font-size:12.5px;color:#ffffff9c;margin:-2px 0 0}
+.sect .sub{flex-basis:100%;font-size:12.5px;color:#ffffffb8;margin:-2px 0 0}
 .chip{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
   padding:6px 12px;border-radius:999px;background:#ffffff17;color:#fff;border:1px solid #ffffff2e;white-space:nowrap}
 .chip.mint{background:#17d6a326;color:#7cf2d3;border-color:#17d6a359}
@@ -94,6 +94,7 @@ a{color:inherit}
 
 /* ---------- game tiles ---------- */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(266px,1fr));gap:14px;margin-top:14px}
+.cards.cols3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .card{
   position:relative;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;
   background:linear-gradient(160deg,#ffffff14,#ffffff08);
@@ -111,10 +112,10 @@ a{color:inherit}
 .cicon.yellow{background:linear-gradient(135deg,#ffc93c,#e09b00)}
 .cicon.purple{background:linear-gradient(135deg,#a86bff,#6a24d8)}
 .card h3{font-family:"Baloo 2",sans-serif;font-size:17px;font-weight:800}
-.card .tag{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffffff8f;margin-top:1px}
-.card p{margin:0;font-size:12.5px;line-height:1.5;color:#ffffffab;flex:1}
+.card .tag{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb3;margin-top:1px}
+.card p{margin:0;font-size:12.5px;line-height:1.5;color:#ffffffc9;flex:1}
 .card .meta{display:flex;gap:6px;flex-wrap:wrap}
-.card .meta span{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff24;color:#ffffffc4}
+.card .meta span{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#ffffff16;border:1px solid #ffffff2e;color:#ffffffe0}
 .card .play{
   align-self:flex-start;border:0;border-radius:11px;padding:9px 16px;font:800 12.5px "Baloo 2",sans-serif;
   background:var(--yellow);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:7px;
