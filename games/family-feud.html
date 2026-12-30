@@ -182,6 +182,20 @@
   font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#170733;background:#ffc93c;
   border:3px solid #170733;border-radius:999px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 0 #170733}
   .back-home:hover{background:#ff2e93;color:#fff}
+
+  /* guess bar */
+  .guessbar{width:min(760px,100%);display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 0 12px}
+  .guessbar input{
+    font:bold 16px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;
+    padding:12px 16px;border-radius:10px;border:3px solid var(--gold);background:#0b1b52;color:#fff;
+    min-width:min(360px,74vw);
+  }
+  .guessbar input::placeholder{color:#ffffff66;text-transform:none}
+  .guessbar input:focus{outline:3px solid #ffc72866;outline-offset:2px}
+  .guessbar .gf{font-family:Arial,sans-serif;font-weight:bold;font-size:13px;min-height:18px;width:100%;text-align:center}
+  .guessbar .gf.good{color:#17d6a3}
+  .guessbar .gf.bad{color:#ff8fa8}
+  .guessbar .gf.info{color:#ffc93c}
 </style>
 </head>
 <body>
@@ -224,6 +238,12 @@
     <div class="strike" id="s3">✕</div>
   </div>
 
+  <div class="guessbar">
+    <input id="guess" type="text" placeholder="Type the team’s answer…" autocomplete="off" spellcheck="false">
+    <button class="btn" onclick="submitGuess()">Check</button>
+    <div class="gf" id="guessFb"></div>
+  </div>
+
   <div class="controls">
     <button class="btn red" onclick="addStrike()">Strike ✕</button>
     <button class="btn" onclick="clearStrikes()">Clear Strikes</button>
@@ -242,7 +262,7 @@
   <p class="helper">
     Host controls: click a board slot to reveal that answer. Points are revealed automatically —
     use a team's +1/−1 to tally, or <b>Award Round</b> to add all revealed points to the highlighted team (click a team's name to make them active).
-  </p>
+   <b>Type a team's answer</b> and press Enter — answers on the board get revealed, misses take a strike.</p>
 
 <script>
 const QUESTIONS = [
@@ -407,6 +427,75 @@ function resetGame(keepNames) {
   setActive('A');
   renderQuestion();
 }
+
+
+/* ---------- host answer entry: type it, strike it if it's not on the board ---------- */
+function norm(s){
+  return s.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9 ]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+
+function slotLabel(slot){
+  const t = slot.querySelector('.text');
+  return t ? t.textContent : '';
+}
+
+function scoreMatch(answer, typed){
+  if (!answer || !typed) return 0;
+  if (answer === typed) return 10;
+  const aw = answer.split(' '), tw = typed.split(' ');
+  if (tw.every(w => aw.includes(w))) return 8;                 /* every typed word is on the answer */
+  if (typed.length >= 3 && answer.includes(typed)) return 6;   /* partial phrase */
+  if (answer.length >= 3 && typed.includes(answer)) return 6;
+  const hits = tw.filter(w => w.length > 1 && aw.includes(w)).length;
+  if (hits > 0) return 3 + Math.min(hits, 3);                  /* short word like "TV" */
+  return 0;
+}
+
+function submitGuess(){
+  const input = document.getElementById('guess');
+  const fb = document.getElementById('guessFb');
+  const raw = input.value.trim();
+  if (!raw) return;
+
+  const typed = norm(raw);
+  const slots = Array.from(document.querySelectorAll('.slot'));
+
+  const ranked = slots.map((slot, i) => ({
+      i,
+      slot,
+      label: slotLabel(slot),
+      score: scoreMatch(norm(slotLabel(slot)), typed)
+    }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (!ranked.length){
+    addStrike();
+    fb.className = 'gf bad';
+    fb.textContent = '\u2715 Not on the board \u2014 STRIKE!';
+  } else {
+    const hit = ranked[0];
+    if (hit.slot.classList.contains('hidden')){
+      hit.slot.click();
+      fb.className = 'gf good';
+      fb.textContent = '\u2713 ' + hit.label.toUpperCase();
+    } else {
+      fb.className = 'gf info';
+      fb.textContent = '\u21ba Already on the board: ' + hit.label.toUpperCase();
+    }
+  }
+
+  input.value = '';
+  input.focus();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const el = document.getElementById('guess');
+  if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+});
 
 document.getElementById('teamA').querySelector('h3').onclick = () => setActive('A');
 document.getElementById('teamB').querySelector('h3').onclick = () => setActive('B');
