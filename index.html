@@ -3,243 +3,207 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kulitan Arcade — Party Games, Libre at Walang Download</title>
-<meta name="description" content="Free party games you can host on screen: Family Feud (English & Filipino), Memory Match, Word Scramble, Tic Tac Toe. No download, no signup.">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff2e93'/><text x='50' y='68' font-size='56' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffc93c'>K</text></svg>">
+<title>Kulitan Arcade — Game Dashboard</title>
+<meta name="description" content="Free party games you can host on screen: Family Feud (English & Filipino), Memory Match, Word Scramble, Tic Tac Toe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff2e93'/><text x='50' y='70' font-size='58' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffc93c'>K</text></svg>">
 </head>
 <body>
+<div class="wrap">
 
-<header class="nav">
-  <a class="brand" href="index.html">
-    <span class="dot">K</span>
-    <b>Kulitan <span>Arcade</span></b>
-  </a>
-  <nav class="nav-links">
-    <a href="#games">Games</a>
-    <a href="#host">How to host</a>
-    <a href="#soon">Coming soon</a>
-    <a class="cta-link" href="games/family-feud.html" style="background:var(--yellow);color:var(--ink);border-color:var(--line)">Play now →</a>
-  </nav>
-</header>
-
-<section class="hero">
-  <div class="hero-grid">
+  <!-- ============ header ============ -->
+  <header class="hero">
     <div>
-      <span class="kicker">🎉 5 games · libre · walang download</span>
-      <h1 class="title">
-        Party games<br>
-        <span class="hl-pink wiggle">for the</span> <span class="hl-yellow">whole</span><br>
-        <span class="hl-sky">barkada.</span>
-      </h1>
-      <p class="lead">
-        Host game night straight from your screen. Family Feud with a Filipino board,
-        memory challenges, word scrambles — all free, all in your browser.
-      </p>
+      <div class="hero-brand">
+        <span class="hero-logo">K</span>
+        <div>
+          <h1>Kulitan <span>Arcade</span></h1>
+          <p style="margin:2px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffffff9c">
+            Game dashboard · party games you can host
+          </p>
+        </div>
+      </div>
+      <p>Host game night straight from your screen. Family Feud with a Filipino board,
+         memory challenges, word scrambles — libre, walang download, walang signup.</p>
       <div class="hero-cta">
         <a class="btn pink" href="games/family-feud.html">🎤 Host Family Feud</a>
         <a class="btn ghost" href="#games">Browse all games</a>
       </div>
-      <div class="hero-stats">
-        <div><strong>5</strong><small>Games</small></div>
-        <div><strong>100%</strong><small>Libre</small></div>
-        <div><strong>0</strong><small>Install</small></div>
-      </div>
     </div>
-
-    <div class="collage" aria-hidden="true">
-      <div class="sticker s1"><div><div class="big">🎤</div><div class="cap">Family Feud</div></div></div>
-      <div class="sticker s2"><div><div class="big">🧠</div><div class="cap">Memory</div></div></div>
-      <div class="sticker s3"><div><div class="big">🔤</div><div class="cap">Scramble</div></div></div>
-      <div class="sticker s4"><div><div class="big">⭕</div><div class="cap">Tic Tac Toe</div></div></div>
+    <div class="hero-meta">
+      <div><b id="liveCount">5</b> games live</div>
+      <div><b>6</b> in the pipeline</div>
+      <div>updated <span id="stamp">—</span></div>
     </div>
+  </header>
+
+  <!-- ============ KPI strip ============ -->
+  <section class="kpis" id="kpis" aria-label="Overview"></section>
+
+  <!-- ============ playable games ============ -->
+  <div class="sect" id="games">
+    <h2>Games you can play now</h2>
+    <span class="chip mint" id="gamesChip">5 games</span>
+    <div class="line"></div>
+    <div class="sub">One screen, host-controlled. Great for huddles, birthdays, and break time.</div>
   </div>
-</section>
+  <div class="cards" id="gamesGrid"></div>
 
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>Family Feud</span><span>Filipino edition</span><span>Strikes &amp; scores</span><span>Memory match</span><span>Word scramble</span><span>Tic tac toe</span>
-    <span>Family Feud</span><span>Filipino edition</span><span>Strikes &amp; scores</span><span>Memory match</span><span>Word scramble</span><span>Tic tac toe</span>
+  <!-- ============ coming soon ============ -->
+  <div class="sect">
+    <h2>More games you can host next</h2>
+    <span class="chip yellow">In the pipeline</span>
+    <div class="line"></div>
+    <div class="sub">Same one-screen setup — say the word and any of these gets built.</div>
   </div>
-</div>
+  <div class="cards" id="soonGrid"></div>
 
-<section class="games" id="games">
-  <div class="sec-head">
-    <div>
-      <h2>Pick your game 🕹️</h2>
-      <p>Every game runs on one screen. Great for team huddles, birthdays, and office parties.</p>
-    </div>
+  <!-- ============ how to host ============ -->
+  <div class="sect">
+    <h2>How to host</h2>
+    <span class="chip pink">3 steps</span>
+    <div class="line"></div>
   </div>
-
-  <div class="grid">
-    <a class="game-card gc-pink" href="games/family-feud.html">
-      <div class="top">
-        <span class="pill">Party · Host</span>
-        <span class="pill">2 teams</span>
-      </div>
-      <div class="art">🎤</div>
-      <div class="body">
-        <h3>Family Feud</h3>
-        <p>The classic survey board. 12 questions, hidden answers, 3 strikes, live team scores.</p>
-      </div>
-      <div class="play"><span>Play</span><span>→</span></div>
-    </a>
-
-    <a class="game-card gc-yellow" href="games/family-feud-filipino.html">
-      <div class="top">
-        <span class="pill">Filipino</span>
-        <span class="pill">2 teams</span>
-      </div>
-      <div class="art">🇵🇭</div>
-      <div class="body">
-        <h3>Family Feud: Pinoy</h3>
-        <p>Adobo, jeepney, "Kumain ka na ba?" — 14 all-Tagalog survey questions for the barkada.</p>
-      </div>
-      <div class="play"><span>Play</span><span>→</span></div>
-    </a>
-
-    <a class="game-card gc-mint" href="games/memory-match.html">
-      <div class="top">
-        <span class="pill">Solo</span>
-        <span class="pill">2 min</span>
-      </div>
-      <div class="art">🧠</div>
-      <div class="body">
-        <h3>Memory Match</h3>
-        <p>Flip the cards, find the pairs. Fewer moves wins the bragging rights.</p>
-      </div>
-      <div class="play"><span>Play</span><span>→</span></div>
-    </a>
-
-    <a class="game-card gc-sky" href="games/word-scramble.html">
-      <div class="top">
-        <span class="pill">Solo</span>
-        <span class="pill">Timed</span>
-      </div>
-      <div class="art">🔤</div>
-      <div class="body">
-        <h3>Word Scramble</h3>
-        <p>Unscramble Pinoy words before the clock runs out. Hints included when you're stuck.</p>
-      </div>
-      <div class="play"><span>Play</span><span>→</span></div>
-    </a>
-
-    <a class="game-card gc-purple" href="games/tic-tac-toe.html">
-      <div class="top">
-        <span class="pill">Quick</span>
-        <span class="pill">1v1</span>
-      </div>
-      <div class="art">⭕</div>
-      <div class="body">
-        <h3>Tic Tac Toe</h3>
-        <p>Beat a friend or the computer. Two seconds to learn, ten rounds to settle a fight.</p>
-      </div>
-      <div class="play"><span>Play</span><span>→</span></div>
-    </a>
-  </div>
-</section>
-
-<section class="how" id="host">
-  <div class="sec-head">
-    <div>
-      <h2>How to host 🎪</h2>
-      <p>No projector needed — a laptop or TV with a browser is enough.</p>
-    </div>
-  </div>
-  <div class="how-grid">
-    <div class="how-item">
-      <div class="n">1</div>
+  <div class="how">
+    <div class="card">
+      <div class="num">1</div>
       <h3>Open the game</h3>
-      <p>Pick a game, open it full screen. Everything is downloaded from the page itself — no accounts, no fees.</p>
+      <p>Pick a game and go full screen. Everything runs in the browser — no accounts, no fees.</p>
     </div>
-    <div class="how-item">
-      <div class="n">2</div>
+    <div class="card">
+      <div class="num">2</div>
       <h3>Split the room</h3>
       <p>Two teams for Family Feud, one at a time for the solo games. Click a team name to make it active.</p>
     </div>
-    <div class="how-item">
-      <div class="n">3</div>
-      <h3>You control the board</h3>
+    <div class="card">
+      <div class="num">3</div>
+      <h3>Control the board</h3>
       <p>Click a slot to reveal an answer, tap Strike on a wrong guess, then Award Round to bank the points.</p>
     </div>
   </div>
-</section>
 
-<section class="games" id="soon" style="margin-bottom:clamp(40px,6vw,70px)">
-  <div class="sec-head">
-    <div>
-      <h2>Games you can host next 🚀</h2>
-      <p>Ideas that fit the same one-screen, host-led setup — say the word and I'll build any of these.</p>
-    </div>
-  </div>
+  <footer>
+    <b>Kulitan Arcade</b> — party games para sa lahat · built for team huddles, birthdays, and break time<br>
+    All games run fully in the browser. No accounts, no ads, no downloads.
+  </footer>
+</div>
 
-  <div class="grid">
-    <div class="game-card gc-mint">
-      <div class="top"><span class="pill">Trivia</span><span class="pill">Soon</span></div>
-      <div class="art">❓</div>
-      <div class="body">
-        <h3>Quiz Bee</h3>
-        <p>Rapid-fire questions by category, buzzing teams, and a scoreboard. Perfect for huddles and icebreakers.</p>
+<script>
+/* =========================================================
+   Hub data — edit these arrays to add or retire a game
+   ========================================================= */
+const GAMES = [
+  {
+    icon:'🎤', iconClass:'', title:'Family Feud', tag:'Party · host',
+    desc:'The classic survey board: 12 questions, hidden answers, 3 strikes, live team scores.',
+    meta:['2 teams','12 questions','Host-led'],
+    href:'games/family-feud.html'
+  },
+  {
+    icon:'🇵🇭', iconClass:'yellow', title:'Family Feud: Pinoy', tag:'Filipino edition',
+    desc:'Adobo, jeepney, "Kumain ka na ba?" — 14 all-Tagalog survey questions for the barkada.',
+    meta:['2 teams','14 questions','Tagalog'],
+    href:'games/family-feud-filipino.html'
+  },
+  {
+    icon:'🧠', iconClass:'mint', title:'Memory Match', tag:'Solo · 2 minutes',
+    desc:'Flip the cards, find the pairs. Fewer moves wins the bragging rights.',
+    meta:['8 pairs','Timer','Solo'],
+    href:'games/memory-match.html'
+  },
+  {
+    icon:'🔤', iconClass:'sky', title:'Word Scramble', tag:'Solo · timed',
+    desc:'Unscramble Pinoy words before the clock runs out. Hints included when you get stuck.',
+    meta:['10 rounds','60 sec','Hints'],
+    href:'games/word-scramble.html'
+  },
+  {
+    icon:'⭕', iconClass:'purple', title:'Tic Tac Toe', tag:'Quick · 1v1',
+    desc:'Beat a friend or the computer. Two seconds to learn, ten rounds to settle a fight.',
+    meta:['vs CPU','2 players','Quick'],
+    href:'games/tic-tac-toe.html'
+  }
+];
+
+const SOON = [
+  { icon:'❓', iconClass:'mint', title:'Quiz Bee', tag:'Trivia',
+    desc:'Rapid-fire questions by category, buzzing teams, and a scoreboard. Ideal for huddles and icebreakers.' },
+  { icon:'🤐', iconClass:'yellow', title:'Pinoy Henyo', tag:'Filipino party game',
+    desc:'Word on the screen, one player guesses, the room answers Oo / Hindi / Pwede.' },
+  { icon:'💰', iconClass:'pink', title:"Magkano 'Yan?", tag:'Price guessing',
+    desc:'Show an item, teams guess the price, closest answer takes the round.' },
+  { icon:'🧩', iconClass:'sky', title:'4 Pics 1 Word', tag:'Team rounds',
+    desc:'Four emoji clues, one answer. Fast rounds while the host keeps score.' },
+  { icon:'🎡', iconClass:'purple', title:'Spin the Wheel', tag:'Random challenge',
+    desc:'Random team, random challenge, random points. Keeps game night moving.' },
+  { icon:'⚡', iconClass:'', title:'Fast Money', tag:'Family Feud endgame',
+    desc:'Five questions, twenty seconds, tally to 200 points. The perfect finisher.' }
+];
+
+const KPIS = [
+  { label:'Games live',     value:GAMES.length, sub:'playable right now',    bar:'' },
+  { label:'In the pipeline',value:SOON.length,  sub:'ready to build next',   bar:'alt' },
+  { label:'Setup time',     value:'0 min',      sub:'no install, no signup', bar:'pinkbar' },
+  { label:'Cost',           value:'₱0',         sub:'libre for everyone',    bar:'yellowbar' },
+  { label:'Players',        value:'2+',         sub:'teams or solo',         bar:'purplebar' }
+];
+
+/* ---------- render ---------- */
+function renderKpis(){
+  document.getElementById('kpis').innerHTML = KPIS.map(k => `
+    <div class="kpi ${k.bar}">
+      <div class="k-l">${k.label}</div>
+      <div class="k-v">${k.value}</div>
+      <div class="k-s">${k.sub}</div>
+    </div>`).join('');
+}
+
+function renderGames(){
+  document.getElementById('gamesGrid').innerHTML = GAMES.map(g => `
+    <a class="card" href="${g.href}">
+      <div class="chd">
+        <span class="cicon ${g.iconClass}">${g.icon}</span>
+        <div>
+          <h3>${g.title}</h3>
+          <div class="tag">${g.tag}</div>
+        </div>
       </div>
-      <div class="play"><span>Coming soon</span><span>✦</span></div>
-    </div>
+      <p>${g.desc}</p>
+      <div class="meta">${g.meta.map(m => `<span>${m}</span>`).join('')}</div>
+      <span class="play">Play now →</span>
+    </a>`).join('');
+  document.getElementById('gamesChip').textContent = GAMES.length + ' games';
+  document.getElementById('liveCount').textContent = GAMES.length;
+}
 
-    <div class="game-card gc-yellow">
-      <div class="top"><span class="pill">Pinoy</span><span class="pill">Soon</span></div>
-      <div class="art">🤐</div>
-      <div class="body">
-        <h3>Pinoy Henyo</h3>
-        <p>Word on the screen, one player guesses, the room answers Oo / Hindi / Pwede. Fastest round wins.</p>
+function renderSoon(){
+  document.getElementById('soonGrid').innerHTML = SOON.map(g => `
+    <div class="card soon">
+      <div class="chd">
+        <span class="cicon ${g.iconClass}">${g.icon}</span>
+        <div>
+          <h3>${g.title}</h3>
+          <div class="tag">${g.tag}</div>
+        </div>
       </div>
-      <div class="play"><span>Coming soon</span><span>✦</span></div>
-    </div>
+      <p>${g.desc}</p>
+      <span class="play">Coming soon</span>
+    </div>`).join('');
+}
 
-    <div class="game-card gc-pink">
-      <div class="top"><span class="pill">Party</span><span class="pill">Soon</span></div>
-      <div class="art">💰</div>
-      <div class="body">
-        <h3>Magkano 'Yan?</h3>
-        <p>Show a grocery item, teams guess the price, closest answer takes the round. Works with real receipts.</p>
-      </div>
-      <div class="play"><span>Coming soon</span><span>✦</span></div>
-    </div>
+function stamp(){
+  const d = new Date();
+  document.getElementById('stamp').textContent = d.toLocaleDateString('en-PH',
+    { month:'short', day:'numeric', year:'numeric' });
+}
 
-    <div class="game-card gc-sky">
-      <div class="top"><span class="pill">Team</span><span class="pill">Soon</span></div>
-      <div class="art">🧩</div>
-      <div class="body">
-        <h3>4 Pics 1 Word</h3>
-        <p>Four emoji clues, one answer. Great for quick team rounds while the host keeps score.</p>
-      </div>
-      <div class="play"><span>Coming soon</span><span>✦</span></div>
-    </div>
-
-    <div class="game-card gc-purple">
-      <div class="top"><span class="pill">Dare</span><span class="pill">Soon</span></div>
-      <div class="art">🎡</div>
-      <div class="body">
-        <h3>Spin the Wheel</h3>
-        <p>Random team, random challenge, random points. Keeps game night moving without arguments.</p>
-      </div>
-      <div class="play"><span>Coming soon</span><span>✦</span></div>
-    </div>
-
-    <div class="game-card gc-pink">
-      <div class="top"><span class="pill">Host</span><span class="pill">Soon</span></div>
-      <div class="art">⚡</div>
-      <div class="body">
-        <h3>Fast Money</h3>
-        <p>The Family Feud endgame for one player: 5 questions, 20 seconds, tally to 200 points.</p>
-      </div>
-      <div class="play"><span>Coming soon</span><span>✦</span></div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <p><b>Kulitan Arcade</b> — party games para sa lahat. Built for team huddles, birthdays, and break time.</p>
-  <p style="margin-top:6px">All games run fully in the browser. No accounts, no ads, no downloads.</p>
-</footer>
-
+renderKpis();
+renderGames();
+renderSoon();
+stamp();
+</script>
 </body>
 </html>
