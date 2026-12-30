@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magkano 'Yan? — Kulitan Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/game.css">
+<style>
+  .item{
+    display:grid;place-items:center;gap:6px;padding:22px 16px;border-radius:20px;
+    background:linear-gradient(160deg,#ffc93c1f,#ff2e931f);border:2px solid #ffffff2e;text-align:center;
+  }
+  .item .emoji{font-size:clamp(44px,9vw,72px);line-height:1}
+  .item .name{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(20px,3.4vw,30px)}
+  .item .meta{font-size:11.5px;color:#ffffff8f;letter-spacing:.05em;text-transform:uppercase}
+  .guesses{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .gb{background:#ffffff0d;border:2px solid #ffffff26;border-radius:16px;padding:14px}
+  .gb h3{font-family:"Baloo 2",sans-serif;font-size:14px;margin-bottom:8px;text-align:center}
+  .gb .inp{display:flex;align-items:center;justify-content:center;gap:6px}
+  .gb .inp span{font-weight:800;color:var(--yellow)}
+  .gb input{width:100%;min-width:0;font-size:17px;padding:10px}
+  .gb.win{border-color:var(--mint);box-shadow:0 0 0 3px #17d6a333}
+  .truth{margin-top:16px;text-align:center;display:none}
+  .truth.show{display:block}
+  .truth .lbl{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#ffffff8f;font-weight:800}
+  .truth .val{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,6vw,46px);color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../index.html">← All games</a>
+  <div class="crumb">Kulitan <span>Arcade</span></div>
+</div>
+
+<div class="gwrap">
+  <div class="ghead">
+    <h1>Magkano <em>'Yan?</em> 💰</h1>
+    <p>Show the item, both teams write a guess, closest to the real price takes the point.</p>
+  </div>
+
+  <div class="hud">
+    <div class="chip"><small>Item</small><strong id="count">1/10</strong></div>
+    <div class="chip"><small>Team A</small><strong id="scoreA">0</strong></div>
+    <div class="chip"><small>Team B</small><strong id="scoreB">0</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="item">
+      <div class="emoji" id="emoji">🛒</div>
+      <div class="name" id="name">—</div>
+      <div class="meta" id="meta">guess the price</div>
+    </div>
+
+    <div class="guesses">
+      <div class="gb" id="gA">
+        <h3>Team A</h3>
+        <div class="inp"><span>₱</span><input type="number" id="guessA" min="0" placeholder="0"></div>
+      </div>
+      <div class="gb" id="gB">
+        <h3>Team B</h3>
+        <div class="inp"><span>₱</span><input type="number" id="guessB" min="0" placeholder="0"></div>
+      </div>
+    </div>
+
+    <div class="truth" id="truth">
+      <div class="lbl">Actual price</div>
+      <div class="val" id="price">₱0</div>
+    </div>
+
+    <div class="row">
+      <button class="btn mint" id="revealBtn" onclick="reveal()">Reveal price</button>
+      <button class="btn" id="nextBtn" onclick="nextItem()" disabled>Next item →</button>
+      <button class="btn ghost" onclick="restart()">Reset</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </div>
+
+  <div class="gfoot">Prices are sample SRPs — edit the ITEMS list in the code to use your own.</div>
+</div>
+
+<div class="modal" id="over">
+  <div class="box">
+    <h2 id="overTitle">GAME OVER</h2>
+    <p id="overText"></p>
+    <div class="row"><button class="btn" onclick="restart()">Play again</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ item bank (sample SRPs in pesos) ============ */
+const ITEMS = [
+  { emoji:'🍚', name:'5 kg rice', price:280 },
+  { emoji:'🥤', name:'1.5L softdrinks', price:95 },
+  { emoji:'☕', name:'3-in-1 coffee (10 sachets)', price:85 },
+  { emoji:'🍜', name:'Instant pancit canton (5 packs)', price:75 },
+  { emoji:'🧴', name:'Shampoo sachet (12 pcs)', price:96 },
+  { emoji:'🍞', name:'Pandesal (10 pcs)', price:45 },
+  { emoji:'🍗', name:'Fried chicken meal', price:99 },
+  { emoji:'💡', name:'LED bulb', price:150 },
+  { emoji:'📱', name:'Load card ₱100', price:100 },
+  { emoji:'🚌', name:'Jeepney fare (minimum)', price:13 }
+];
+
+let order = [], idx = 0, revealed = false;
+const score = { A:0, B:0 };
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function restart(){
+  order = shuffle([...ITEMS]);
+  idx = 0; score.A = 0; score.B = 0; revealed = false;
+  document.getElementById('over').classList.remove('show');
+  paint();
+}
+
+function paint(){
+  const it = order[idx];
+  document.getElementById('emoji').textContent = it.emoji;
+  document.getElementById('name').textContent = it.name;
+  document.getElementById('count').textContent = `${idx+1}/${order.length}`;
+  document.getElementById('guessA').value = '';
+  document.getElementById('guessB').value = '';
+  document.getElementById('truth').classList.remove('show');
+  document.getElementById('gA').classList.remove('win');
+  document.getElementById('gB').classList.remove('win');
+  document.getElementById('fb').textContent = '';
+  document.getElementById('fb').className = 'fb';
+  document.getElementById('revealBtn').disabled = false;
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('scoreA').textContent = score.A;
+  document.getElementById('scoreB').textContent = score.B;
+  revealed = false;
+}
+
+function reveal(){
+  if (revealed) return;
+  const it = order[idx];
+  const a = Number(document.getElementById('guessA').value);
+  const b = Number(document.getElementById('guessB').value);
+  const hasA = document.getElementById('guessA').value !== '';
+  const hasB = document.getElementById('guessB').value !== '';
+  if (!hasA && !hasB) {
+    const fb = document.getElementById('fb');
+    fb.className = 'fb bad';
+    fb.textContent = 'Enter at least one guess first.';
+    return;
+  }
+  revealed = true;
+  document.getElementById('price').textContent = '₱' + it.price.toLocaleString();
+  document.getElementById('truth').classList.add('show');
+  document.getElementById('revealBtn').disabled = true;
+  document.getElementById('nextBtn').disabled = false;
+
+  const fb = document.getElementById('fb');
+  if (hasA && hasB){
+    const da = Math.abs(a - it.price), db = Math.abs(b - it.price);
+    if (da === db){
+      score.A++; score.B++;
+      fb.className = 'fb good'; fb.textContent = 'Tie — both get a point!';
+    } else if (da < db){
+      score.A++; document.getElementById('gA').classList.add('win');
+      fb.className = 'fb good'; fb.textContent = `Team A is closer (off by ₱${da.toLocaleString()}) 🎉`;
+    } else {
+      score.B++; document.getElementById('gB').classList.add('win');
+      fb.className = 'fb good'; fb.textContent = `Team B is closer (off by ₱${db.toLocaleString()}) 🎉`;
+    }
+  } else if (hasA){
+    score.A++; document.getElementById('gA').classList.add('win');
+    fb.className = 'fb good'; fb.textContent = 'Team A guessed — point awarded.';
+  } else {
+    score.B++; document.getElementById('gB').classList.add('win');
+    fb.className = 'fb good'; fb.textContent = 'Team B guessed — point awarded.';
+  }
+  document.getElementById('scoreA').textContent = score.A;
+  document.getElementById('scoreB').textContent = score.B;
+}
+
+function nextItem(){
+  if (idx < order.length - 1){ idx++; paint(); return; }
+  document.getElementById('overTitle').textContent =
+    score.A === score.B ? "IT'S A TIE!" : (score.A > score.B ? 'TEAM A WINS!' : 'TEAM B WINS!');
+  document.getElementById('overText').textContent = `Team A ${score.A} — ${score.B} Team B`;
+  document.getElementById('over').classList.add('show');
+}
+
+restart();
+</script>
+</body>
+</html>

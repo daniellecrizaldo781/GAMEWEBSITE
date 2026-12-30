@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4 Pics 1 Word — Kulitan Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/game.css">
+<style>
+  .clues{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 4px}
+  .clue{
+    aspect-ratio:1.15;display:grid;place-items:center;border-radius:18px;font-size:clamp(38px,8vw,64px);
+    background:linear-gradient(160deg,#ffffff14,#ffffff07);border:2px solid #ffffff2e;
+  }
+  .clue:nth-child(1){background:linear-gradient(160deg,#ff2e9326,#8b3dff1a)}
+  .clue:nth-child(2){background:linear-gradient(160deg,#ffc93c26,#ff7a3d1a)}
+  .clue:nth-child(3){background:linear-gradient(160deg,#17d6a326,#33c9f71a)}
+  .clue:nth-child(4){background:linear-gradient(160deg,#33c9f726,#8b3dff1a)}
+  .ansrow{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .hint{text-align:center;font-size:13px;color:#ffffffa8;min-height:20px;margin-top:10px}
+  .hint b{color:var(--yellow)}
+  .blanks{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  .blanks span{
+    width:26px;height:34px;border-bottom:3px solid #ffffff40;display:grid;place-items:center;
+    font-family:"Baloo 2",sans-serif;font-size:20px;color:var(--yellow);text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../index.html">← All games</a>
+  <div class="crumb">Kulitan <span>Arcade</span></div>
+</div>
+
+<div class="gwrap">
+  <div class="ghead">
+    <h1>4 Pics <em>1 Word</em> 🧩</h1>
+    <p>Four emoji clues, one answer. Type your guess — press Enter to check.</p>
+  </div>
+
+  <div class="hud">
+    <div class="chip"><small>Round</small><strong id="round">1/10</strong></div>
+    <div class="chip"><small>Score</small><strong id="score">0</strong></div>
+    <div class="chip"><small>Time</small><strong id="time">2:00</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="clues" id="clues"></div>
+    <div class="blanks" id="blanks"></div>
+    <div class="ansrow">
+      <input type="text" id="answer" autocomplete="off" spellcheck="false" placeholder="Your answer" style="min-width:220px">
+      <button class="btn mint" onclick="check()">Check ✓</button>
+      <button class="btn ghost" onclick="hint()">Hint 💡</button>
+      <button class="btn ghost" onclick="skip()">Skip →</button>
+    </div>
+    <div class="hint" id="hint">Stuck? A hint costs you a point.</div>
+    <div class="fb" id="fb"></div>
+  </div>
+
+  <div class="gfoot">10 rounds · 2 minutes · +2 per clean answer, +1 with a hint</div>
+</div>
+
+<div class="modal" id="over">
+  <div class="box">
+    <h2 id="overTitle">TIME'S UP!</h2>
+    <p id="overText"></p>
+    <div class="row"><button class="btn" onclick="start()">Play again</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ emoji clue rounds ============ */
+const ROUNDS = [
+  { clues:['🍚','🍖','🍅','🥢'], a:'ADOBO',      h:'Paboritong ulam ng Pinoy' },
+  { clues:['🚐','🛣️','🧍‍♂️🧍‍♀️','🎶'], a:'JEEPNEY', h:'Sasakyan ng masa' },
+  { clues:['🏝️','🌊','☀️','🛥️'], a:'BORACAY',   h:'Beach sa Aklan' },
+  { clues:['🎤','🎶','📺','👨‍👩‍👧'], a:'VIDEOKE',  h:'Kantahan sa bahay' },
+  { clues:['🐷','🔥','🎉','🍽️'], a:'LECHON',     h:'Fiesta centerpiece' },
+  { clues:['🌧️','☂️','👢','🌊'], a:'BAGYO',      h:'Kapag may malakas na hangin at ulan' },
+  { clues:['🥤','🍧','🥭','🧊'], a:'HALO-HALO',  h:'Meryendang pang-init' },
+  { clues:['🚌','🚦','😤','⏰'], a:'TRAPIK',     h:'Dahilan ng pagka-late' },
+  { clues:['🍞','🥯','☕','🌅'], a:'PANDESAL',   h:'Tinapay tuwing umaga' },
+  { clues:['👟','🏀','🏆','💪'], a:'BASKETBALL', h:'Laro ng barangay' }
+];
+
+let pool = [], idx = 0, score = 0, seconds = 120, timer = null, hinted = false, current = null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function fmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+
+function start(){
+  clearInterval(timer);
+  pool = shuffle([...ROUNDS]);
+  idx = 0; score = 0; seconds = 120;
+  document.getElementById('over').classList.remove('show');
+  document.getElementById('score').textContent = '0';
+  document.getElementById('time').textContent = '2:00';
+  load();
+  timer = setInterval(tick, 1000);
+}
+
+function tick(){
+  seconds--;
+  document.getElementById('time').textContent = fmt(Math.max(0,seconds));
+  if (seconds <= 0) end("TIME'S UP!", `You scored ${score} out of ${ROUNDS.length * 2}.`);
+}
+
+function load(){
+  if (idx >= pool.length){ end('WELL PLAYED! 🎉', `Final score: ${score} / ${ROUNDS.length * 2}`); return; }
+  current = pool[idx];
+  hinted = false;
+  document.getElementById('round').textContent = (idx+1) + '/' + pool.length;
+  document.getElementById('clues').innerHTML = current.clues.map(c => `<div class="clue">${c}</div>`).join('');
+  document.getElementById('blanks').innerHTML = [...current.a.replace(/[^A-Z]/g,'')]
+    .map(() => '<span>?</span>').join('');
+  document.getElementById('hint').innerHTML = 'Stuck? A hint costs you a point.';
+  document.getElementById('fb').textContent = '';
+  document.getElementById('fb').className = 'fb';
+  const inp = document.getElementById('answer');
+  inp.value = ''; inp.focus();
+  inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+}
+
+function check(){
+  const val = document.getElementById('answer').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+  const fb = document.getElementById('fb');
+  if (!val) return;
+  if (val === current.a.replace(/[^A-Z]/g,'')){
+    score += hinted ? 1 : 2;
+    document.getElementById('score').textContent = score;
+    fb.className = 'fb good';
+    fb.textContent = 'Tama! +' + (hinted ? 1 : 2);
+    idx++;
+    setTimeout(load, 550);
+  } else {
+    fb.className = 'fb bad';
+    fb.textContent = 'Hindi tama — try again.';
+  }
+}
+
+function hint(){
+  if (hinted) return;
+  hinted = true;
+  const blanks = document.querySelectorAll('#blanks span');
+  // reveal first letter + length hint
+  if (blanks[0]) blanks[0].textContent = current.a[0];
+  document.getElementById('hint').innerHTML = `<b>${current.h}</b> — ${current.a.length} letters`;
+}
+
+function skip(){ idx++; load(); }
+
+function end(title, text){
+  clearInterval(timer);
+  document.getElementById('overTitle').textContent = title;
+  document.getElementById('overText').textContent = text;
+  document.getElementById('over').classList.add('show');
+}
+
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+/* =========================================================
+   Kulitan Arcade — shared game chrome
+   tokens -> layout -> topbar -> stage -> controls -> modal
+   Every game page links this, then adds its own board rules.
+   ========================================================= */
+
+:root{
+  --bg:#14032f; --ink:#170733; --cream:#fff6e6;
+  --pink:#ff2e93; --purple:#8b3dff; --yellow:#ffc93c;
+  --mint:#17d6a3; --sky:#33c9f7;
+  --line:#170733;
+  --sh:0 7px 0 var(--line);
+  --sh2:0 12px 0 rgba(0,0,0,.45);
+  --r:20px;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--cream);
+  font:15px/1.55 "Nunito","Trebuchet MS",system-ui,sans-serif;
+  background:
+    radial-gradient(800px 500px at 15% -10%,#ff2e9326,transparent 60%),
+    radial-gradient(700px 460px at 90% 0%,#33c9f726,transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,#8b3dff26,transparent 60%),
+    var(--bg);
+  padding:0 16px 40px;
+}
+h1,h2,h3{margin:0;line-height:1.15}
+a{color:inherit}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+  padding:12px clamp(0px,2vw,16px);margin:0 -16px 10px;
+  background:rgba(20,3,47,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid #ffffff1a;
+}
+.back{
+  display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  font-family:"Baloo 2",sans-serif;font-weight:800;font-size:13px;
+  color:var(--ink);background:var(--yellow);border:2px solid var(--line);
+  border-radius:999px;padding:8px 15px;box-shadow:0 4px 0 var(--line);white-space:nowrap;
+}
+.back:hover{background:var(--pink);color:#fff}
+.topbar .crumb{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:15px;color:#ffffffd9}
+.topbar .crumb span{color:var(--yellow)}
+.topbar .spacer{margin-left:auto}
+
+/* ---------- layout ---------- */
+.gwrap{max-width:900px;margin:0 auto}
+.ghead{text-align:center;padding:16px 0 6px}
+.ghead h1{
+  font-family:"Baloo 2",sans-serif;font-size:clamp(30px,5.4vw,50px);
+  font-weight:800;letter-spacing:-.8px;text-shadow:0 4px 0 #060016;
+}
+.ghead h1 em{font-style:normal;color:var(--yellow)}
+.ghead p{margin:6px auto 0;max-width:52ch;color:#ffffffb3;font-size:13.5px}
+
+/* ---------- hud ---------- */
+.hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 6px}
+.chip{
+  background:#ffffff10;border:1px solid #ffffff2e;border-radius:14px;
+  padding:9px 16px;text-align:center;min-width:96px;
+}
+.chip small{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#ffffff8f;font-weight:800}
+.chip strong{font-family:"Baloo 2",sans-serif;font-size:22px;color:var(--yellow)}
+.chip.turn{border-color:var(--yellow);box-shadow:0 0 0 2px #ffc93c40}
+
+/* ---------- stage ---------- */
+.stage{
+  background:linear-gradient(160deg,#ffffff12,#ffffff07);
+  border:1px solid #ffffff29;border-radius:24px;padding:clamp(16px,3vw,28px);
+  margin-top:14px;box-shadow:var(--sh2);position:relative;overflow:hidden;
+}
+.stage .qtext{
+  font-family:"Baloo 2",sans-serif;font-size:clamp(19px,3vw,28px);
+  font-weight:800;text-align:center;line-height:1.3;
+}
+
+/* ---------- buttons ---------- */
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.btn{
+  font-family:"Baloo 2",sans-serif;font-weight:800;font-size:15px;
+  padding:12px 22px;border-radius:999px;border:3px solid var(--line);cursor:pointer;
+  background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 var(--line);
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:.14s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--line)}
+.btn:active{transform:translateY(2px);box-shadow:0 3px 0 var(--line)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.mint{background:var(--mint);color:var(--ink)}
+.btn.sky{background:var(--sky);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:#ffffff4d;box-shadow:0 6px 0 #ffffff1f}
+.btn.ghost:hover{background:#ffffff12}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- inputs ---------- */
+input[type=text],input[type=number]{
+  font:800 18px "Nunito",sans-serif;text-align:center;letter-spacing:1px;
+  padding:13px 16px;border-radius:14px;border:3px solid var(--line);
+  background:var(--cream);color:var(--ink);min-width:180px;
+}
+input:focus{outline:4px solid var(--sky);outline-offset:2px}
+
+/* ---------- feedback ---------- */
+.fb{margin-top:14px;text-align:center;font-weight:800;font-size:16px;min-height:24px}
+.fb.good{color:var(--mint)}
+.fb.bad{color:#ff8fa8}
+
+/* ---------- modal ---------- */
+.modal{
+  position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:22px;
+  background:#0b0220f0;text-align:center;
+}
+.modal.show{display:grid}
+.modal .box{
+  background:linear-gradient(160deg,#2a0b5e,#180540);border:2px solid #ffffff33;
+  border-radius:26px;padding:28px 26px;max-width:520px;width:100%;box-shadow:var(--sh2);
+}
+.modal h2{font-family:"Baloo 2",sans-serif;font-size:clamp(28px,6vw,44px);color:var(--yellow)}
+.modal p{color:#ffffffc4;margin:10px 0 0;font-size:14.5px}
+.modal .row{margin-top:20px}
+
+/* ---------- footer ---------- */
+.gfoot{text-align:center;margin-top:26px;font-size:11.5px;color:#ffffff73}
+
+@media (max-width:560px){
+  .ghead h1{font-size:28px}
+  .btn{padding:11px 16px;font-size:14px}
+  .topbar .crumb{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .btn{transition:none} }

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=3">
+<link rel="stylesheet" href="assets/css/style.css?v=4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff2e93'/><text x='50' y='70' font-size='58' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffc93c'>K</text></svg>">
 </head>
 <body>
@@ -35,7 +35,7 @@
     </div>
     <div class="hero-meta">
       <div><b id="liveCount">5</b> games live</div>
-      <div><b>6</b> in the pipeline</div>
+      <div><b>2</b> languages</div>
       <div>updated <span id="stamp">—</span></div>
     </div>
   </header>
@@ -53,13 +53,13 @@
   <div class="cards cols3" id="gamesGrid"></div>
 
   <!-- ============ coming soon ============ -->
-  <div class="sect">
+  <div class="sect" id="soonSect" hidden>
     <h2>More games you can host next</h2>
     <span class="chip yellow">In the pipeline</span>
     <div class="line"></div>
     <div class="sub">Same one-screen setup — say the word and any of these gets built.</div>
   </div>
-  <div class="cards cols3" id="soonGrid"></div>
+  <div class="cards cols3" id="soonGrid" hidden></div>
 
   <!-- ============ how to host ============ -->
   <div class="sect">
@@ -125,30 +125,53 @@ const GAMES = [
     desc:'Beat a friend or the computer. Two seconds to learn, ten rounds to settle a fight.',
     meta:['vs CPU','2 players','Quick'],
     href:'games/tic-tac-toe.html'
+  },
+  {
+    icon:'❓', iconClass:'sky', title:'Quiz Bee', tag:'Trivia · 2 teams',
+    desc:'20 questions across science, geography, Philippines, pop culture, and math. Reveal, then award.',
+    meta:['2 teams','20 questions','Host-led'],
+    href:'games/quiz-bee.html'
+  },
+  {
+    icon:'🤐', iconClass:'mint', title:'Pinoy Henyo', tag:'Filipino party game',
+    desc:'60 seconds per round. One player holds the screen and answers Oo / Hindi / Pwede.',
+    meta:['60 sec','Tagalog','Timer'],
+    href:'games/pinoy-henyo.html'
+  },
+  {
+    icon:'💰', iconClass:'yellow', title:"Magkano 'Yan?", tag:'Price guessing',
+    desc:'Show the item, both teams guess the price, closest to the real SRP takes the point.',
+    meta:['2 teams','10 items','Host-led'],
+    href:'games/magkano-yan.html'
+  },
+  {
+    icon:'🧩', iconClass:'', title:'4 Pics 1 Word', tag:'Team rounds',
+    desc:'Four emoji clues, one answer. 10 rounds, 2 minutes, hints when the room gets stuck.',
+    meta:['10 rounds','2 min','Hints'],
+    href:'games/four-pics-one-word.html'
+  },
+  {
+    icon:'🎡', iconClass:'purple', title:'Spin the Wheel', tag:'Random challenge',
+    desc:'Eight segments of points, dares, and one score swap. Spin, then hand out the points.',
+    meta:['2 teams','8 segments','Dares'],
+    href:'games/spin-the-wheel.html'
+  },
+  {
+    icon:'⚡', iconClass:'sky', title:'Fast Money', tag:'Family Feud endgame',
+    desc:'Five questions, twenty seconds each, 200 points on the line. The perfect finisher.',
+    meta:['Solo','20 sec each','Endgame'],
+    href:'games/fast-money.html'
   }
 ];
 
-const SOON = [
-  { icon:'❓', iconClass:'mint', title:'Quiz Bee', tag:'Trivia',
-    desc:'Rapid-fire questions by category, buzzing teams, and a scoreboard. Ideal for huddles and icebreakers.' },
-  { icon:'🤐', iconClass:'yellow', title:'Pinoy Henyo', tag:'Filipino party game',
-    desc:'Word on the screen, one player guesses, the room answers Oo / Hindi / Pwede.' },
-  { icon:'💰', iconClass:'pink', title:"Magkano 'Yan?", tag:'Price guessing',
-    desc:'Show an item, teams guess the price, closest answer takes the round.' },
-  { icon:'🧩', iconClass:'sky', title:'4 Pics 1 Word', tag:'Team rounds',
-    desc:'Four emoji clues, one answer. Fast rounds while the host keeps score.' },
-  { icon:'🎡', iconClass:'purple', title:'Spin the Wheel', tag:'Random challenge',
-    desc:'Random team, random challenge, random points. Keeps game night moving.' },
-  { icon:'⚡', iconClass:'', title:'Fast Money', tag:'Family Feud endgame',
-    desc:'Five questions, twenty seconds, tally to 200 points. The perfect finisher.' }
-];
+const SOON = [];
 
 const KPIS = [
-  { label:'Games live',     value:GAMES.length, sub:'playable right now',    bar:'' },
-  { label:'In the pipeline',value:SOON.length,  sub:'ready to build next',   bar:'alt' },
-  { label:'Setup time',     value:'0 min',      sub:'no install, no signup', bar:'pinkbar' },
-  { label:'Cost',           value:'₱0',         sub:'libre for everyone',    bar:'yellowbar' },
-  { label:'Players',        value:'2+',         sub:'teams or solo',         bar:'purplebar' }
+  { label:'Games live',   value:GAMES.length, sub:'playable right now',    bar:'' },
+  { label:'Languages',    value:'2',          sub:'English + Filipino',    bar:'alt' },
+  { label:'Setup time',   value:'0 min',      sub:'no install, no signup', bar:'pinkbar' },
+  { label:'Cost',         value:'₱0',         sub:'libre for everyone',    bar:'yellowbar' },
+  { label:'Players',      value:'2+',         sub:'teams or solo',         bar:'purplebar' }
 ];
 
 /* ---------- render ---------- */
@@ -180,7 +203,11 @@ function renderGames(){
 }
 
 function renderSoon(){
-  document.getElementById('soonGrid').innerHTML = SOON.map(g => `
+  const grid = document.getElementById('soonGrid');
+  const sect = document.getElementById('soonSect');
+  if (!SOON.length){ grid.hidden = true; sect.hidden = true; return; }
+  grid.hidden = false; sect.hidden = false;
+  grid.innerHTML = SOON.map(g => `
     <div class="card soon">
       <div class="chd">
         <span class="cicon ${g.iconClass}">${g.icon}</span>

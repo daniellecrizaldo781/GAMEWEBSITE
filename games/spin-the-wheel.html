@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spin the Wheel — Kulitan Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/game.css">
+<style>
+  .wheelzone{position:relative;display:grid;place-items:center;margin-top:8px}
+  .pointer{
+    position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:5;
+    width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;
+    border-top:26px solid var(--yellow);filter:drop-shadow(0 3px 0 #060016);
+  }
+  .wheel{
+    width:min(340px,78vw);aspect-ratio:1;border-radius:50%;position:relative;
+    border:8px solid var(--line);box-shadow:0 12px 0 #060016,inset 0 0 0 6px #ffffff14;
+    transition:transform 4.4s cubic-bezier(.17,.67,.12,.99);
+  }
+  .wheel .hub{
+    position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+    width:64px;height:64px;border-radius:50%;background:var(--ink);border:4px solid var(--yellow);
+    display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;color:var(--yellow);font-size:13px;
+  }
+  .result{
+    margin-top:16px;text-align:center;min-height:58px;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(20px,3.4vw,30px);color:var(--yellow);
+  }
+  .result small{display:block;font-family:"Nunito",sans-serif;font-size:12px;color:#ffffff8f;font-weight:700;margin-top:4px}
+  .scorebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .sb{background:#ffffff0d;border:2px solid #ffffff26;border-radius:16px;padding:10px;text-align:center}
+  .sb h3{font-family:"Baloo 2",sans-serif;font-size:13px}
+  .sb .n{font-family:"Baloo 2",sans-serif;font-size:26px;color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../index.html">← All games</a>
+  <div class="crumb">Kulitan <span>Arcade</span></div>
+</div>
+
+<div class="gwrap">
+  <div class="ghead">
+    <h1>Spin the <em>Wheel</em> 🎡</h1>
+    <p>Random challenge, random points. Spin, then hand the points to whichever team earned it.</p>
+  </div>
+
+  <div class="wheelzone">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"><div class="hub">SPIN</div></div>
+  </div>
+
+  <div class="result" id="result">Press spin to start the round</div>
+
+  <div class="row">
+    <button class="btn pink" id="spinBtn" onclick="spin()">Spin the wheel</button>
+    <button class="btn ghost" onclick="reset()">Reset scores</button>
+  </div>
+
+  <div class="row" id="awardRow" style="display:none">
+    <button class="btn mint" onclick="award('A')">Give to Team A</button>
+    <button class="btn sky" onclick="award('B')">Give to Team B</button>
+  </div>
+
+  <div class="scorebar">
+    <div class="sb"><h3>Team A</h3><div class="n" id="scoreA">0</div></div>
+    <div class="sb"><h3>Team B</h3><div class="n" id="scoreB">0</div></div>
+  </div>
+</div>
+
+<script>
+/* ============ wheel segments (8 slices) ============ */
+const SEGMENTS = [
+  { label:'+3 pts',    pts:3,  color:'#ff2e93', note:'Big win!' },
+  { label:'Dare 🎤',   pts:1,  color:'#8b3dff', note:'Kumanta ng isang linya — +1 kung tinapos' },
+  { label:'+1 pt',     pts:1,  color:'#17d6a3', note:'Small win' },
+  { label:'Swap 🔁',   pts:0,  color:'#ffc93c', note:'Palitan ang scores ng dalawang teams', swap:true },
+  { label:'+2 pts',    pts:2,  color:'#33c9f7', note:'Nice' },
+  { label:'Dare 🕺',   pts:1,  color:'#ff7a3d', note:'Sayaw ng 10 seconds — +1 kung tinapos' },
+  { label:'-1 pt',     pts:-1, color:'#ff5a7a', note:'Aray, bawas' },
+  { label:'+2 pts',    pts:2,  color:'#a86bff', note:'Nice' }
+];
+
+const score = { A:0, B:0 };
+let rot = 0, spinning = false, pending = null;
+
+function buildWheel(){
+  const step = 360 / SEGMENTS.length;
+  const stops = SEGMENTS.map((s,i) => `${s.color} ${i*step}deg ${(i+1)*step}deg`).join(', ');
+  const w = document.getElementById('wheel');
+  w.style.background = `conic-gradient(${stops})`;
+  // labels
+  const labels = w.querySelectorAll('.seg');
+  labels.forEach(l => l.remove());
+  SEGMENTS.forEach((s,i) => {
+    const el = document.createElement('div');
+    el.className = 'seg';
+    el.textContent = s.label;
+    const mid = i*step + step/2;
+    el.style.cssText = `
+      position:absolute;left:50%;top:50%;transform-origin:0 0;
+      transform:rotate(${mid-90}deg) translate(72px,-8px);
+      font:800 11.5px "Baloo 2",sans-serif;color:#170733;white-space:nowrap;text-align:center;
+      text-shadow:0 1px 0 #ffffff66;pointer-events:none;`;
+    w.appendChild(el);
+  });
+}
+
+function spin(){
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('awardRow').style.display = 'none';
+  document.getElementById('result').textContent = 'Spinning…';
+
+  const idx = Math.floor(Math.random() * SEGMENTS.length);
+  const step = 360 / SEGMENTS.length;
+  const center = idx * step + step/2;
+  const targetMod = (360 - center) % 360;
+  const currentMod = ((rot % 360) + 360) % 360;
+  let delta = (targetMod - currentMod + 360) % 360;
+  rot += 360 * 5 + delta;
+  document.getElementById('wheel').style.transform = `rotate(${rot}deg)`;
+
+  setTimeout(() => {
+    const seg = SEGMENTS[idx];
+    pending = seg;
+    const out = document.getElementById('result');
+    out.innerHTML = `${seg.label}<small>${seg.note}</small>`;
+    spinning = false;
+    document.getElementById('spinBtn').disabled = false;
+
+    if (seg.swap){
+      const a = score.A;
+      score.A = score.B; score.B = a;
+      paintScores();
+      out.innerHTML += '<small>Scores swapped ✅</small>';
+    } else if (seg.pts > 0){
+      document.getElementById('awardRow').style.display = 'flex';
+    } else {
+      // negative or zero: apply to the team the host picks as "loser"
+      document.getElementById('awardRow').style.display = 'flex';
+    }
+  }, 4500);
+}
+
+function award(team){
+  if (!pending) return;
+  score[team] = Math.max(0, score[team] + pending.pts);
+  paintScores();
+  document.getElementById('result').innerHTML =
+    `${pending.pts > 0 ? '+' : ''}${pending.pts} to Team ${team}<small>${pending.label}</small>`;
+  document.getElementById('awardRow').style.display = 'none';
+  pending = null;
+}
+
+function paintScores(){
+  document.getElementById('scoreA').textContent = score.A;
+  document.getElementById('scoreB').textContent = score.B;
+}
+
+function reset(){
+  score.A = 0; score.B = 0;
+  rot = 0;
+  document.getElementById('wheel').style.transform = 'rotate(0deg)';
+  document.getElementById('result').textContent = 'Scores reset — spin again';
+  document.getElementById('awardRow').style.display = 'none';
+  pending = null;
+  paintScores();
+}
+
+buildWheel();
+paintScores();
+</script>
+</body>
+</html>

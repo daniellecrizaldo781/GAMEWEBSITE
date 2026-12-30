@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast Money — Kulitan Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/game.css">
+<style>
+  .scorebig{text-align:center;margin:6px 0 2px}
+  .scorebig .n{font-family:"Baloo 2",sans-serif;font-size:clamp(40px,9vw,68px);color:var(--yellow);line-height:1}
+  .scorebig .l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#ffffff8f;font-weight:800}
+  .bar{height:14px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff24;overflow:hidden;margin:12px 0 4px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--yellow),var(--pink));transition:width .4s}
+  .timer{font-family:"Baloo 2",sans-serif;font-size:clamp(26px,5vw,38px);color:var(--mint);text-align:center}
+  .timer.low{color:#ff8fa8}
+  .reveal{margin-top:14px;padding:16px;border-radius:16px;background:#17d6a314;border:2px solid #17d6a34d;display:none;text-align:center}
+  .reveal.show{display:block}
+  .reveal .a{font-family:"Baloo 2",sans-serif;font-size:clamp(20px,3.4vw,28px);color:var(--mint)}
+  .reveal .p{font-size:12px;color:#ffffffa8;margin-top:2px}
+  .ansrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .ansrow input{min-width:240px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../index.html">← All games</a>
+  <div class="crumb">Kulitan <span>Arcade</span></div>
+</div>
+
+<div class="gwrap">
+  <div class="ghead">
+    <h1>Fast <em>Money</em> ⚡</h1>
+    <p>One player, five questions, twenty seconds each. Type the answer out loud — the host scores it.</p>
+  </div>
+
+  <div class="scorebig">
+    <div class="n" id="total">0</div>
+    <div class="l">of 200 points</div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+
+  <div class="hud">
+    <div class="chip"><small>Question</small><strong id="qnum">1/5</strong></div>
+    <div class="chip"><small>Time left</small><strong id="timer">0:20</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="qtext" id="question">—</div>
+    <div class="ansrow">
+      <input type="text" id="answer" autocomplete="off" spellcheck="false" placeholder="Answer here…">
+      <button class="btn mint" onclick="submitAnswer()">Submit</button>
+    </div>
+    <div class="reveal" id="revealBox">
+      <div class="a" id="topAnswer">—</div>
+      <div class="p" id="topPoints"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="scoreBtn" onclick="scoreIt()" disabled>Mark correct (+<span id="ptsLabel">0</span>)</button>
+      <button class="btn ghost" onclick="noPoints()">No points →</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </div>
+
+  <div class="gfoot">Hit <b>Enter</b> to submit · timer auto-moves to the next question</div>
+</div>
+
+<div class="modal" id="over">
+  <div class="box">
+    <h2 id="overTitle">TOTAL</h2>
+    <p id="overText"></p>
+    <div class="row"><button class="btn" onclick="start()">Play again</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ fast money questions ============ */
+const QS = [
+  { q:'Name something you check first thing in the morning.', a:'Phone / messages', p:45 },
+  { q:'Name a food na laging nasa handaan.',                   a:'Lechon',            p:40 },
+  { q:'Name something people forget when leaving the house.',  a:'Phone / wallet',    p:35 },
+  { q:'Name a common reason someone calls in sick.',           a:'Trangkaso / flu',   p:40 },
+  { q:'Name a place Pinoys go on a weekend.',                  a:'Mall',              p:40 }
+];
+
+let idx = 0, total = 0, timeLeft = 20, tick = null, revealed = false;
+
+function fmt(s){ return '0:' + String(Math.max(0,s)).padStart(2,'0'); }
+
+function start(){
+  clearInterval(tick);
+  idx = 0; total = 0; revealed = false;
+  document.getElementById('over').classList.remove('show');
+  paint();
+}
+
+function paint(){
+  const item = QS[idx];
+  document.getElementById('question').textContent = item.q;
+  document.getElementById('qnum').textContent = `${idx+1}/${QS.length}`;
+  document.getElementById('total').textContent = total;
+  document.getElementById('bar').style.width = Math.min(100, total / 200 * 100) + '%';
+  document.getElementById('ptsLabel').textContent = item.p;
+  document.getElementById('scoreBtn').disabled = true;
+  document.getElementById('revealBox').classList.remove('show');
+  document.getElementById('fb').textContent = '';
+  document.getElementById('fb').className = 'fb';
+  const inp = document.getElementById('answer');
+  inp.value = ''; inp.disabled = false; inp.focus();
+  inp.onkeydown = e => { if (e.key === 'Enter') submitAnswer(); };
+  revealed = false;
+
+  timeLeft = 20;
+  document.getElementById('timer').textContent = fmt(timeLeft);
+  document.getElementById('timer').classList.remove('low');
+  clearInterval(tick);
+  tick = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').textContent = fmt(timeLeft);
+    document.getElementById('timer').classList.toggle('low', timeLeft <= 5);
+    if (timeLeft <= 0) noPoints();
+  }, 1000);
+}
+
+function submitAnswer(){
+  if (revealed) return;
+  const item = QS[idx];
+  const val = document.getElementById('answer').value.trim();
+  if (!val) return;
+  revealed = true;
+  clearInterval(tick);
+  document.getElementById('answer').disabled = true;
+  document.getElementById('revealBox').classList.add('show');
+  document.getElementById('topAnswer').textContent = 'Top answer: ' + item.a;
+  document.getElementById('topPoints').textContent = `worth ${item.p} points`;
+  document.getElementById('scoreBtn').disabled = false;
+}
+
+function scoreIt(){
+  if (!revealed) return;
+  total += QS[idx].p;
+  const fb = document.getElementById('fb');
+  fb.className = 'fb good';
+  fb.textContent = `+${QS[idx].p} points!`;
+  advance();
+}
+
+function noPoints(){
+  if (revealed) return;
+  revealed = true;
+  clearInterval(tick);
+  const fb = document.getElementById('fb');
+  fb.className = 'fb bad';
+  fb.textContent = 'No points — next question.';
+  advance();
+}
+
+function advance(){
+  setTimeout(() => {
+    if (idx < QS.length - 1){ idx++; paint(); }
+    else finish();
+  }, 650);
+}
+
+function finish(){
+  clearInterval(tick);
+  document.getElementById('total').textContent = total;
+  document.getElementById('bar').style.width = Math.min(100, total / 200 * 100) + '%';
+  document.getElementById('overTitle').textContent = total >= 200 ? 'PERFECT! 🏆' : total + ' POINTS';
+  document.getElementById('overText').textContent =
+    total >= 200 ? 'You hit the 200-point target. Fast money champion!' :
+    total >= 120 ? 'Solid run — one more question answered could push you to 200.' :
+    'Keep at it — the big-point questions are worth a retry.';
+  document.getElementById('over').classList.add('show');
+}
+
+start();
+</script>
+</body>
+</html>

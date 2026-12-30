@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinoy Henyo — Kulitan Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/game.css">
+<style>
+  .wordcard{
+    min-height:190px;display:grid;place-items:center;border-radius:22px;padding:26px 18px;text-align:center;
+    background:linear-gradient(160deg,#ff2e9326,#8b3dff26);border:2px solid #ffffff2e;
+  }
+  .word{
+    font-family:"Baloo 2",sans-serif;font-weight:800;letter-spacing:1px;
+    font-size:clamp(34px,8vw,72px);line-height:1.05;color:var(--yellow);text-transform:uppercase;
+    text-shadow:0 5px 0 #060016;
+  }
+  .word.hidden{filter:blur(16px);user-select:none}
+  .wordhidden-note{font-size:13px;color:#ffffff8f;margin-top:10px}
+  .timer{font-family:"Baloo 2",sans-serif;font-size:clamp(28px,6vw,46px);color:var(--mint);text-align:center;margin-top:6px}
+  .timer.low{color:#ff8fa8}
+  .judge{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .judge button{
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:16px;padding:18px 8px;border-radius:16px;
+    border:3px solid var(--line);cursor:pointer;box-shadow:0 6px 0 var(--line);
+  }
+  .judge .yes{background:var(--mint);color:var(--ink)}
+  .judge .no{background:#ff5a7a;color:#fff}
+  .judge .maybe{background:var(--sky);color:var(--ink)}
+  .judge button:active{transform:translateY(2px);box-shadow:0 3px 0 var(--line)}
+  .judge button:disabled{opacity:.4;cursor:not-allowed}
+  .log{margin-top:12px;font-size:12px;color:#ffffff8f;text-align:center;min-height:18px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../index.html">← All games</a>
+  <div class="crumb">Kulitan <span>Arcade</span></div>
+</div>
+
+<div class="gwrap">
+  <div class="ghead">
+    <h1>Pinoy <em>Henyo</em> 🤐</h1>
+    <p>One player holds the screen and answers. The rest ask yes/no questions.
+       <b>Oo</b> = correct guess, <b>Hindi</b> = no, <b>Pwede</b> = close, keep asking.</p>
+  </div>
+
+  <div class="hud">
+    <div class="chip"><small>Tama</small><strong id="hits">0</strong></div>
+    <div class="chip"><small>Words</small><strong id="count">0</strong></div>
+    <div class="chip"><small>Round</small><strong id="round">1</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="wordcard">
+      <div>
+        <div class="word hidden" id="word">—</div>
+        <div class="wordhidden-note" id="note">Press <b>Start round</b> to show the word</div>
+      </div>
+    </div>
+
+    <div class="timer" id="timer">1:00</div>
+
+    <div class="judge">
+      <button class="yes" id="btnYes" onclick="judge('oo')" disabled>OO ✓</button>
+      <button class="no" id="btnNo" onclick="judge('hindi')" disabled>HINDI ✕</button>
+      <button class="maybe" id="btnMaybe" onclick="judge('pwede')" disabled>PWEDE ~</button>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <div class="row">
+      <button class="btn mint" id="startBtn" onclick="startRound()">Start round</button>
+      <button class="btn ghost" id="nextBtn" onclick="nextWord(true)" disabled>Skip word →</button>
+      <button class="btn ghost" onclick="newGame()">Reset</button>
+    </div>
+  </div>
+
+  <div class="gfoot">60 seconds per round. Every <b>OO</b> is a point for the guesser.</div>
+</div>
+
+<div class="modal" id="over">
+  <div class="box">
+    <h2>TIME'S UP! ⏰</h2>
+    <p id="overText"></p>
+    <div class="row"><button class="btn" onclick="document.getElementById('over').classList.remove('show')">Back to board</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ word bank ============ */
+const WORDS = [
+  'Adobo','Sinigang','Jeepney','Tricycle','Lechon','Halo-halo','Bibingka','Pandesal',
+  'Sardinas','Tinola','Bulalo','Sisig','Turon','Kwek-kwek','Balut','Mangga',
+  'Boracay','Baguio','Maynila','Cebu','Siargao','Palawan','Vigan','Tagaytay',
+  'Jollibee','Sari-sari store','Videoke','Tsinelas','Payong','Basketball','Boxing','Sabong',
+  'Nanay','Tatay','Lola','Lolo','Kapitbahay','Barangay','Fiesta','Pasko',
+  'Bagyo','Traffic','Baha','Trapik','Motor','Bus','Bangka','Tren'
+];
+
+let queue = [], hits = 0, shown = 0, round = 1;
+let timeLeft = 60, tick = null, running = false;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function paintHud(){
+  document.getElementById('hits').textContent = hits;
+  document.getElementById('count').textContent = shown;
+  document.getElementById('round').textContent = round;
+}
+
+function fmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+
+function newGame(){
+  clearInterval(tick);
+  queue = shuffle([...WORDS]);
+  hits = 0; shown = 0; round = 1; running = false; timeLeft = 60;
+  document.getElementById('word').textContent = '—';
+  document.getElementById('word').classList.add('hidden');
+  document.getElementById('note').innerHTML = 'Press <b>Start round</b> to show the word';
+  document.getElementById('timer').textContent = '1:00';
+  document.getElementById('timer').classList.remove('low');
+  document.getElementById('log').textContent = '';
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('nextBtn').disabled = true;
+  setJudge(false);
+  paintHud();
+}
+
+function setJudge(on){
+  ['btnYes','btnNo','btnMaybe'].forEach(id => document.getElementById(id).disabled = !on);
+}
+
+function startRound(){
+  if (running) return;
+  running = true;
+  timeLeft = 60;
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('nextBtn').disabled = false;
+  setJudge(true);
+  showWord();
+  document.getElementById('timer').textContent = fmt(timeLeft);
+  document.getElementById('timer').classList.remove('low');
+  clearInterval(tick);
+  tick = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').textContent = fmt(Math.max(0,timeLeft));
+    document.getElementById('timer').classList.toggle('low', timeLeft <= 10);
+    if (timeLeft <= 0) endRound();
+  }, 1000);
+}
+
+function showWord(){
+  const w = queue[(shown) % queue.length];
+  document.getElementById('word').textContent = w;
+  document.getElementById('word').classList.remove('hidden');
+  document.getElementById('note').textContent = 'Holder answers — guesser must not look';
+}
+
+function nextWord(scored){
+  if (!running) return;
+  if (scored && scored !== true) { /* guard */ }
+  if (scored === true) { /* skip */ }
+  else { hits++; }
+  shown++;
+  paintHud();
+  showWord();
+}
+
+function judge(kind){
+  const log = document.getElementById('log');
+  if (kind === 'oo'){
+    hits++; shown++;
+    log.textContent = '✅ Oo — next word!';
+    paintHud(); showWord();
+  } else if (kind === 'hindi'){
+    log.textContent = '❌ Hindi — keep asking';
+  } else {
+    log.textContent = '🤏 Pwede — close, keep going';
+  }
+}
+
+function endRound(){
+  clearInterval(tick);
+  running = false;
+  setJudge(false);
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('startBtn').textContent = 'Next round →';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('word').classList.add('hidden');
+  document.getElementById('note').innerHTML = 'Press <b>Next round</b> to continue';
+  document.getElementById('overText').textContent = `${hits} correct word${hits === 1 ? '' : 's'} so far. Press next round for another 60 seconds.`;
+  document.getElementById('over').classList.add('show');
+  round++;
+  paintHud();
+}
+
+newGame();
+</script>
+</body>
+</html>
