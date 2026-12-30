@@ -196,6 +196,13 @@
   .guessbar .gf.good{color:#17d6a3}
   .guessbar .gf.bad{color:#ff8fa8}
   .guessbar .gf.info{color:#ffc93c}
+
+  .teampick{display:flex;gap:6px;background:#0b1b52;border:2px solid #ffc72859;border-radius:10px;padding:4px}
+  .teampick .tp{
+    font:bold 12px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;
+    border:0;background:transparent;color:#ffffffa8;padding:7px 12px;border-radius:7px;
+  }
+  .teampick .tp.on{background:var(--gold);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -239,6 +246,10 @@
   </div>
 
   <div class="guessbar">
+    <div class="teampick">
+      <button class="tp on" id="tpA" onclick="pickTeam('A')">Team A</button>
+      <button class="tp" id="tpB" onclick="pickTeam('B')">Team B</button>
+    </div>
     <input id="guess" type="text" placeholder="Type the team’s answer…" autocomplete="off" spellcheck="false">
     <button class="btn" onclick="submitGuess()">Check</button>
     <div class="gf" id="guessFb"></div>
@@ -454,6 +465,20 @@ function scoreMatch(answer, typed){
   return 0;
 }
 
+function pickTeam(t){
+  setActive(t);
+  document.getElementById('tpA').classList.toggle('on', t === 'A');
+  document.getElementById('tpB').classList.toggle('on', t === 'B');
+}
+
+function scoreTo(team, pts){
+  teams[team].score += pts;
+  document.getElementById('score' + team).textContent = teams[team].score;
+  setActive(team);
+  document.getElementById('tpA').classList.toggle('on', team === 'A');
+  document.getElementById('tpB').classList.toggle('on', team === 'B');
+}
+
 function submitGuess(){
   const input = document.getElementById('guess');
   const fb = document.getElementById('guessFb');
@@ -474,17 +499,22 @@ function submitGuess(){
 
   if (!ranked.length){
     addStrike();
+    const other = activeTeam === 'A' ? 'B' : 'A';
+    pickTeam(other);
     fb.className = 'gf bad';
-    fb.textContent = '\u2715 Not on the board \u2014 STRIKE!';
+    fb.textContent = '✕ Not on the board — STRIKE!' + ' Turn: ' + teams[activeTeam].name;
   } else {
     const hit = ranked[0];
     if (hit.slot.classList.contains('hidden')){
-      hit.slot.click();
+      const pts = parseInt(hit.slot.querySelector('.pts').textContent, 10) || 0;
+      hit.slot.click();          /* reveal + pop */
+      revealedPts -= pts;        /* scored straight to the team, not pooled */
+      scoreTo(activeTeam, pts);
       fb.className = 'gf good';
-      fb.textContent = '\u2713 ' + hit.label.toUpperCase();
+      fb.textContent = '✓ ' + hit.label.toUpperCase() + '  +' + pts + ' → ' + teams[activeTeam].name;
     } else {
       fb.className = 'gf info';
-      fb.textContent = '\u21ba Already on the board: ' + hit.label.toUpperCase();
+      fb.textContent = '↺ Already on the board: ' + hit.label.toUpperCase();
     }
   }
 
