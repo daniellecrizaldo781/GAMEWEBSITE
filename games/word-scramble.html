@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Scramble — Kulitan Arcade</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&display=swap');
+  :root{--bg:#14032f;--ink:#170733;--cream:#fff6e6;--pink:#ff2e93;--purple:#8b3dff;--yellow:#ffc93c;--mint:#17d6a3;--sky:#33c9f7}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Nunito',Arial,sans-serif;background:radial-gradient(800px 500px at 15% -10%,#33c9f733,transparent 60%),radial-gradient(700px 460px at 90% 0%,#17d6a333,transparent 60%),var(--bg);color:var(--cream);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 40px}
+  .back-home{position:fixed;top:14px;left:14px;z-index:60;font-weight:900;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 0 var(--ink)}
+  .back-home:hover{background:var(--pink);color:#fff}
+  header{text-align:center;padding:74px 0 10px}
+  h1{font-family:'Baloo 2',sans-serif;font-size:clamp(34px,6vw,58px);line-height:1;text-shadow:0 5px 0 #0c011d;letter-spacing:-1px}
+  h1 span{color:var(--mint)}
+  .sub{color:#ffffffa8;font-size:15px;margin-top:8px;text-align:center;max-width:44ch}
+  .hud{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:20px 0 8px}
+  .chip{background:#ffffff0f;border:3px solid #ffffff26;border-radius:16px;padding:9px 18px;text-align:center;min-width:96px}
+  .chip small{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ffffff8f;font-weight:900}
+  .chip strong{font-family:'Baloo 2',sans-serif;font-size:24px;color:var(--yellow)}
+  .stage{width:min(620px,100%);background:#ffffff0d;border:3px solid #ffffff26;border-radius:24px;padding:clamp(18px,3vw,30px);margin-top:16px;text-align:center}
+  .letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+  .letter{width:clamp(38px,7vw,52px);height:clamp(38px,7vw,52px);display:grid;place-items:center;border-radius:12px;background:var(--pink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-family:'Baloo 2',sans-serif;font-size:clamp(20px,4vw,26px);color:#fff;text-transform:uppercase}
+  .hint{font-size:14px;color:#ffffffa8;min-height:20px;margin-bottom:16px}
+  .hint b{color:var(--yellow)}
+  #answer{font-family:'Nunito',Arial,sans-serif;font-weight:900;font-size:20px;text-align:center;padding:14px 18px;border-radius:14px;border:3px solid var(--ink);width:min(340px,84%);background:var(--cream);color:var(--ink);text-transform:uppercase;letter-spacing:2px}
+  #answer:focus{outline:4px solid var(--sky);outline-offset:2px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .btn{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px;padding:12px 22px;border-radius:999px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--cream);border-color:#ffffff4d;box-shadow:0 6px 0 #ffffff1f}
+  .btn.mint{background:var(--mint)}
+  .feedback{margin-top:16px;font-weight:900;font-size:18px;min-height:26px}
+  .feedback.good{color:var(--mint)}
+  .feedback.bad{color:#ff8fa8}
+  .over{position:fixed;inset:0;background:#0b0220ed;display:none;place-items:center;z-index:60;padding:24px;text-align:center}
+  .over.show{display:grid}
+  .over h2{font-family:'Baloo 2',sans-serif;font-size:clamp(32px,7vw,60px);color:var(--yellow);text-shadow:0 5px 0 #000}
+  .over p{font-size:18px;margin:12px 0 22px;color:#ffffffc9}
+</style>
+</head>
+<body>
+<a class="back-home" href="../index.html">← All games</a>
+<header>
+  <h1>Word <span>Scramble</span> 🔤</h1>
+  <p class="sub">Unscramble the Pinoy word before the timer hits zero. One hint per round.</p>
+</header>
+
+<div class="hud">
+  <div class="chip"><small>Round</small><strong id="round">1/10</strong></div>
+  <div class="chip"><small>Score</small><strong id="score">0</strong></div>
+  <div class="chip"><small>Time</small><strong id="time">1:00</strong></div>
+</div>
+
+<div class="stage">
+  <div class="letters" id="letters"></div>
+  <div class="hint" id="hint">Tap <b>Hint</b> if you're stuck.</div>
+  <input id="answer" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type your answer">
+  <div class="row">
+    <button class="btn mint" onclick="submitGuess()">Check ✓</button>
+    <button class="btn ghost" onclick="useHint()">Hint 💡</button>
+    <button class="btn ghost" onclick="skipWord()">Skip →</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<div class="over" id="over">
+  <div>
+    <h2 id="overTitle">TIME'S UP!</h2>
+    <p id="overText"></p>
+    <button class="btn" onclick="startGame()">Play again</button>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  ['ADOBO', 'Paboritong ulam — baboy, toyo, suka.'],
+  ['LECHON', 'Fiesta centerpiece — buong baboy sa ihawan.'],
+  ['JEEPNEY', 'Sasakyang may "Bawal Umihi Dito" sa likod.'],
+  ['PANCIT', 'Laging present kapag may birthday.'],
+  ['BULALO', 'Mainit na sabaw kapag malamig ang panahon.'],
+  ['SISIG', 'Ulam ng Pampanga, sizzling sa plato.'],
+  ['PANDESAL', 'Malambot na tinapay tuwing umaga.'],
+  ['BORACAY', 'Sikat na beach sa Aklan.'],
+  ['SINIGANG', 'Maasim na sabaw na may bayabas o sampalok.'],
+  ['TURON', 'Meryendang saging na binalot sa lumpia wrapper.']
+];
+
+let pool = [], idx = 0, score = 0, seconds = 60, timer = null, hinted = false, current = null;
+
+function startGame(){
+  clearInterval(timer);
+  pool = [...WORDS].sort(() => Math.random() - 0.5);
+  idx = 0; score = 0; seconds = 60;
+  document.getElementById('over').classList.remove('show');
+  document.getElementById('score').textContent = '0';
+  document.getElementById('time').textContent = '1:00';
+  loadWord();
+  timer = setInterval(tick, 1000);
+}
+
+function tick(){
+  seconds--;
+  document.getElementById('time').textContent = '0:' + String(seconds).padStart(2,'0');
+  if (seconds <= 0) endGame("TIME'S UP!", 'You scored ' + score + ' point' + (score === 1 ? '' : 's') + ' out of ' + pool.length + '.');
+}
+
+function scramble(word){
+  let a = word.split('');
+  do { a = a.sort(() => Math.random() - 0.5); } while (a.join('') === word);
+  return a;
+}
+
+function loadWord(){
+  if (idx >= pool.length) { endGame('YOU FINISHED! 🎉', 'Final score: ' + score + ' / ' + pool.length); return; }
+  current = pool[idx];
+  hinted = false;
+  document.getElementById('round').textContent = (idx + 1) + '/' + pool.length;
+  document.getElementById('hint').innerHTML = 'Tap <b>Hint</b> if you\u2019re stuck.';
+  document.getElementById('feedback').textContent = '';
+  const box = document.getElementById('letters');
+  box.innerHTML = '';
+  scramble(current[0]).forEach(ch => {
+    const d = document.createElement('div');
+    d.className = 'letter';
+    d.textContent = ch;
+    box.appendChild(d);
+  });
+  const input = document.getElementById('answer');
+  input.value = '';
+  input.focus();
+  input.onkeydown = e => { if (e.key === 'Enter') submitGuess(); };
+}
+
+function submitGuess(){
+  const val = document.getElementById('answer').value.trim().toUpperCase().replace(/[\s-]+/g,'');
+  const fb = document.getElementById('feedback');
+  if (!val) return;
+  if (val === current[0].replace(/[\s-]+/g,'')) {
+    score += hinted ? 1 : 2;
+    document.getElementById('score').textContent = score;
+    fb.className = 'feedback good';
+    fb.textContent = 'Tama! +' + (hinted ? 1 : 2);
+    idx++;
+    setTimeout(loadWord, 550);
+  } else {
+    fb.className = 'feedback bad';
+    fb.textContent = 'Hindi tama, try again.';
+  }
+}
+
+function useHint(){
+  if (hinted) return;
+  hinted = true;
+  document.getElementById('hint').innerHTML = '<b>' + current[1] + '</b>';
+}
+
+function skipWord(){
+  idx++;
+  loadWord();
+}
+
+function endGame(title, text){
+  clearInterval(timer);
+  document.getElementById('overTitle').textContent = title;
+  document.getElementById('overText').textContent = text;
+  document.getElementById('over').classList.add('show');
+}
+
+startGame();
+</script>
+</body>
+</html>

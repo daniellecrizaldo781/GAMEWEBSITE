@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe — Kulitan Arcade</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&display=swap');
+  :root{--bg:#14032f;--ink:#170733;--cream:#fff6e6;--pink:#ff2e93;--purple:#8b3dff;--yellow:#ffc93c;--mint:#17d6a3;--sky:#33c9f7}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Nunito',Arial,sans-serif;background:radial-gradient(800px 500px at 15% -10%,#8b3dff33,transparent 60%),radial-gradient(700px 460px at 90% 0%,#ff2e9333,transparent 60%),var(--bg);color:var(--cream);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 40px}
+  .back-home{position:fixed;top:14px;left:14px;z-index:60;font-weight:900;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 0 var(--ink)}
+  .back-home:hover{background:var(--pink);color:#fff}
+  header{text-align:center;padding:74px 0 12px}
+  h1{font-family:'Baloo 2',sans-serif;font-size:clamp(34px,6vw,58px);line-height:1;text-shadow:0 5px 0 #0c011d;letter-spacing:-1px}
+  h1 span{color:var(--pink)}
+  .sub{color:#ffffffa8;font-size:15px;margin-top:8px;text-align:center}
+  .mode{display:flex;gap:8px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+  .mode button{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:14px;padding:10px 18px;border-radius:999px;border:3px solid var(--ink);background:#ffffff12;color:var(--cream);cursor:pointer;box-shadow:0 4px 0 #00000040}
+  .mode button.on{background:var(--mint);color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .status{font-family:'Baloo 2',sans-serif;font-size:22px;margin:14px 0 6px;color:var(--yellow);min-height:30px;text-align:center}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(420px,92vw);margin-top:8px}
+  .cell{aspect-ratio:1;border-radius:20px;border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);background:#ffffff12;display:grid;place-items:center;font-family:'Baloo 2',sans-serif;font-size:clamp(48px,12vw,76px);cursor:pointer;transition:transform .1s;user-select:none}
+  .cell:hover{background:#ffffff1f;transform:translateY(-2px)}
+  .cell.x{color:var(--sky)}
+  .cell.o{color:var(--pink)}
+  .cell.win{background:var(--yellow);color:var(--ink)}
+  .score{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .chip{background:#ffffff0f;border:3px solid #ffffff26;border-radius:16px;padding:9px 20px;text-align:center;min-width:104px}
+  .chip small{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ffffff8f;font-weight:900}
+  .chip strong{font-family:'Baloo 2',sans-serif;font-size:24px;color:var(--yellow)}
+  .row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .btn{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px;padding:12px 24px;border-radius:999px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.ghost{background:transparent;color:var(--cream);border-color:#ffffff4d;box-shadow:0 6px 0 #ffffff1f}
+</style>
+</head>
+<body>
+<a class="back-home" href="../index.html">← All games</a>
+<header>
+  <h1>Tic Tac <span>Toe</span> ⭕</h1>
+  <p class="sub">Three in a row wins. Play a friend or take on the computer.</p>
+</header>
+
+<div class="mode">
+  <button id="modeAI" class="on" onclick="setMode('ai')">vs Computer</button>
+  <button id="modePvP" onclick="setMode('pvp')">2 Players</button>
+</div>
+
+<div class="status" id="status">Your turn — you're X</div>
+<div class="board" id="board"></div>
+
+<div class="score">
+  <div class="chip"><small>X wins</small><strong id="winsX">0</strong></div>
+  <div class="chip"><small>Draws</small><strong id="draws">0</strong></div>
+  <div class="chip"><small>O wins</small><strong id="winsO">0</strong></div>
+</div>
+
+<div class="row">
+  <button class="btn" onclick="newRound()">New round</button>
+  <a class="btn ghost" href="../index.html">More games</a>
+</div>
+
+<script>
+const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board = Array(9).fill(''), over = false, turn = 'X', mode = 'ai', lock = false;
+const tally = { X: 0, O: 0, D: 0 };
+
+const boardEl = document.getElementById('board');
+
+function build(){
+  boardEl.innerHTML = '';
+  board.forEach((v, i) => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (v ? ' ' + v.toLowerCase() : '');
+    c.textContent = v;
+    c.onclick = () => play(i);
+    boardEl.appendChild(c);
+  });
+}
+
+function setMode(m){
+  mode = m;
+  document.getElementById('modeAI').classList.toggle('on', m === 'ai');
+  document.getElementById('modePvP').classList.toggle('on', m === 'pvp');
+  tally.X = 0; tally.O = 0; tally.D = 0;
+  updateScore();
+  newRound();
+}
+
+function updateScore(){
+  document.getElementById('winsX').textContent = tally.X;
+  document.getElementById('winsO').textContent = tally.O;
+  document.getElementById('draws').textContent = tally.D;
+}
+
+function setStatus(text){ document.getElementById('status').textContent = text; }
+
+function newRound(){
+  board = Array(9).fill(''); over = false; turn = 'X'; lock = false;
+  build();
+  setStatus(mode === 'ai' ? "Your turn — you're X" : "X goes first");
+}
+
+function winner(b){
+  for (const w of WINS) {
+    if (b[w[0]] && b[w[0]] === b[w[1]] && b[w[1]] === b[w[2]]) return w;
+  }
+  return null;
+}
+
+function play(i){
+  if (over || lock || board[i]) return;
+  if (mode === 'ai' && turn === 'O') return;
+  move(i, turn);
+}
+
+function move(i, who){
+  board[i] = who;
+  build();
+  const w = winner(board);
+  if (w) { finish(w, who); return; }
+  if (board.every(Boolean)) { finish(null); return; }
+  turn = who === 'X' ? 'O' : 'X';
+  if (mode === 'ai' && turn === 'O') {
+    lock = true;
+    setStatus('Computer is thinking…');
+    setTimeout(() => { lock = false; aiMove(); }, 420);
+  } else {
+    setStatus((mode === 'ai' ? 'Your turn' : turn + "'s turn"));
+  }
+}
+
+function aiMove(){
+  const empty = board.map((v,i) => v ? null : i).filter(v => v !== null);
+  if (!empty.length) return;
+  // 1) win if possible, 2) block, 3) take center, 4) take corner, 5) random
+  for (const i of empty) { const t = [...board]; t[i] = 'O'; if (winner(t)) return move(i,'O'); }
+  for (const i of empty) { const t = [...board]; t[i] = 'X'; if (winner(t)) return move(i,'O'); }
+  const pref = [4,0,2,6,8,1,3,5,7].find(i => !board[i]);
+  move(pref, 'O');
+}
+
+function finish(w, who){
+  over = true;
+  if (w) {
+    tally[who]++;
+    document.querySelectorAll('.cell')[w[0]].classList.add('win');
+    document.querySelectorAll('.cell')[w[1]].classList.add('win');
+    document.querySelectorAll('.cell')[w[2]].classList.add('win');
+    if (mode === 'ai') setStatus(who === 'X' ? 'You win! 🎉' : 'Computer wins 🤖');
+    else setStatus(who + ' wins! 🎉');
+  } else {
+    tally.D++;
+    setStatus("It's a draw 🤝");
+  }
+  updateScore();
+}
+
+newRound();
+</script>
+</body>
+</html>
